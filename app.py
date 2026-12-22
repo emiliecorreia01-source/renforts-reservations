@@ -33,6 +33,7 @@ PARAMS = {
     "arrondi_cm": (["arrondi_longueur_m"], lambda v: float(v) / 100),
     "rep_inf": (["premier_repere", "INF"], int),
     "rep_sup": (["premier_repere", "SUP"], int),
+    "harmoniser_cm": (["harmoniser_longueurs_cm"], float),
 }
 
 
@@ -64,6 +65,7 @@ def parametres():
         "arrondi_cm": round(R["arrondi_longueur_m"] * 100),
         "rep_inf": R.get("premier_repere", {}).get("INF", 1),
         "rep_sup": R.get("premier_repere", {}).get("SUP", 50),
+        "harmoniser_cm": R.get("harmoniser_longueurs_cm", 10),
         "catalogue": R["catalogue_treillis_cm2_par_m"],
     }
 

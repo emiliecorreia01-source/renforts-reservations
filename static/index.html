@@ -104,6 +104,7 @@
         <div><label>Arrondi des longueurs (cm)</label><input type="number" id="arrondi_cm" step="1"></div>
         <div><label>Premier repère nappe inférieure</label><input type="number" id="rep_inf" step="1"></div>
         <div><label>Premier repère nappe supérieure</label><input type="number" id="rep_sup" step="1"></div>
+        <div><label>Regrouper les longueurs proches de (cm, 0 = non)</label><input type="number" id="harmoniser_cm" step="5"></div>
       </div>
     </details>
 
@@ -169,7 +170,7 @@
 
 <script>
 const $ = id => document.getElementById(id);
-const champs = ["recouvrement","espace_cm","seuil_cm","diametre_min","barres_max","arrondi_cm","rep_inf","rep_sup"];
+const champs = ["recouvrement","espace_cm","seuil_cm","diametre_min","barres_max","arrondi_cm","rep_inf","rep_sup","harmoniser_cm"];
 let fichier = null, resultat = null, nappe = null;
 
 fetch("/api/parametres").then(r => r.json()).then(p => {

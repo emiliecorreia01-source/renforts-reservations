@@ -528,6 +528,7 @@ class Moteur:
         self.stats = dict(reservations=len(self.resas), groupes=len(self.groupes), zones_ts=len(self.zones),
                           nappes=sorted({t[0] for t in self.titres_}), voiles=self.voiles_geom is not None)
         self._marquer()
+        self._harmoniser()
         self._numeroter()
         return self
 
@@ -845,6 +846,43 @@ class Moteur:
                         lo, hi = nlo, nhi
                         ajout = True
             self._ajouter_marque(lot)
+
+    def _harmoniser(self):
+        """Longueurs proches (écart <= 10 cm par défaut) : on garde la plus longue pour avoir moins de repères."""
+        tol = self.R.get("harmoniser_longueurs_cm", 10)
+        if tol <= 0:
+            return
+        lots = {}
+        for m in self.marques:
+            if m.nb_crosses < 2:
+                lots.setdefault((m.nappe, m.k, m.d, m.nb_crosses), []).append(m)
+        for ms in lots.values():
+            ms.sort(key=lambda m: m.droit_cm)
+            i = 0
+            while i < len(ms):
+                j = i
+                while j + 1 < len(ms) and ms[j + 1].droit_cm - ms[i].droit_cm <= tol:
+                    j += 1
+                cible = ms[j].droit_cm
+                for m in ms[i:j]:
+                    if m.droit_cm < cible:
+                        self._allonger(m, cible)
+                i = j + 1
+
+    def _allonger(self, m, cible):
+        """Allonge les barres d'un repère jusqu'à la longueur droite voulue (côté sans crosse)."""
+        for b in m.barres:
+            manque = cible / 100 / self.u - abs(b.a1 - b.a0)
+            if manque <= 0:
+                continue
+            if b.crosse0 and not b.crosse1:
+                b.a1 += manque
+            elif b.crosse1 and not b.crosse0:
+                b.a0 -= manque
+            else:
+                b.a0 -= manque / 2
+                b.a1 += manque / 2
+        m.droit_cm = cible
 
     def _ajouter_marque(self, bs):
         b = bs[0]
