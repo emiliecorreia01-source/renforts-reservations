@@ -217,6 +217,10 @@ class Moteur:
             lay = e.dxf.get("layer", "0")
             bloc = e.dxftype() == "INSERT" and match(D["noms_blocs_reservation"], e.dxf.name)
             res = bloc or (match(D["calques_reservation"], lay) and not match(D.get("calques_zones_ignorees", []), lay))
+            # contours en pointillés (type de ligne CACHE…) autour d'un carottage : pas une réservation
+            lt = e.dxf.get("linetype", "BYLAYER") if e.dxf.is_supported("linetype") else "BYLAYER"
+            if res and not bloc and match(D.get("types_ligne_ignores", []), lt):
+                res = False
             if res and e.dxftype() in ("INSERT", "CIRCLE", "LWPOLYLINE", "POLYLINE", "HATCH"):
                 try:
                     b = extents([e])

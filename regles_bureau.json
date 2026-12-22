@@ -17,7 +17,13 @@
     "calques_decaisses": [
       "PURE-RESERVATIONS PLB"
     ],
-    "taille_max_decaisse_m": 6.0
+    "taille_max_decaisse_m": 6.0,
+    "types_ligne_ignores": [
+      "CACHE*",
+      "HIDDEN*",
+      "DASHED*",
+      "TIRET*"
+    ]
   },
   "seuil_renfort_m": 0.12,
   "titres_nappes": {
@@ -29,7 +35,7 @@
     "attribut_type": "TYPE",
     "attribut_numero": "N°"
   },
-  "recouvrement_en_diametres": 50,
+  "recouvrement_en_diametres": 51,
   "arrondi_longueur_m": 0.1,
   "diametres_ha_mm": [
     8,
