@@ -1,0 +1,129 @@
+{
+  "_source": "Fiche 'Renfort de dalles autour des réservations' du bureau",
+  "unite_dessin_m": 0.01,
+  "detection": {
+    "noms_blocs_reservation": [
+      "*RÉSERVATION*",
+      "*RESERVATION*"
+    ],
+    "calques_reservation": [
+      "*RESERV*"
+    ],
+    "taille_max_reservation_m": 3.0,
+    "calques_zones_ignorees": [
+      "PURE-RESERVATIONS PLB"
+    ],
+    "_decaisses": "zones pointillées des calques ci-dessous = décaissés : renforcés comme une réservation, en nappe supérieure seulement",
+    "calques_decaisses": [
+      "PURE-RESERVATIONS PLB"
+    ],
+    "taille_max_decaisse_m": 6.0
+  },
+  "seuil_renfort_m": 0.12,
+  "titres_nappes": {
+    "INF": "ARMATURES INFERIEURES",
+    "SUP": "ARMATURES SUPERIEURES"
+  },
+  "blocs_treillis": {
+    "calque": "CEH-ACIERS TS",
+    "attribut_type": "TYPE",
+    "attribut_numero": "N°"
+  },
+  "recouvrement_en_diametres": 50,
+  "arrondi_longueur_m": 0.1,
+  "diametres_ha_mm": [
+    8,
+    10,
+    12,
+    14,
+    16
+  ],
+  "barres_max_par_cote": 3,
+  "distance_barre_bord_m": 0.05,
+  "_catalogue": "cm²/m, tableau ADETS NF A 35-080-2 (B500). porteur = fils longitudinaux (sens de la longueur du panneau).",
+  "catalogue_treillis_cm2_par_m": {
+    "ST15C": {
+      "porteur": 1.42,
+      "repartition": 1.42,
+      "verifie": true
+    },
+    "ST20": {
+      "porteur": 1.89,
+      "repartition": 1.28,
+      "verifie": true
+    },
+    "ST25": {
+      "porteur": 2.57,
+      "repartition": 1.28,
+      "verifie": true
+    },
+    "ST25C": {
+      "porteur": 2.57,
+      "repartition": 2.57,
+      "verifie": true
+    },
+    "ST25CS": {
+      "porteur": 2.57,
+      "repartition": 2.57,
+      "verifie": true
+    },
+    "ST35": {
+      "porteur": 3.85,
+      "repartition": 1.28,
+      "verifie": true
+    },
+    "ST40C": {
+      "porteur": 3.85,
+      "repartition": 3.85,
+      "verifie": true
+    },
+    "ST50": {
+      "porteur": 5.03,
+      "repartition": 1.68,
+      "verifie": true
+    },
+    "ST50C": {
+      "porteur": 5.03,
+      "repartition": 5.03,
+      "verifie": true
+    },
+    "ST60": {
+      "porteur": 6.36,
+      "repartition": 2.54,
+      "verifie": true
+    },
+    "ST65C": {
+      "porteur": 6.36,
+      "repartition": 6.36,
+      "verifie": true
+    }
+  },
+  "premier_repere": {
+    "INF": 1,
+    "SUP": 50
+  },
+  "diametre_min_mm": 8,
+  "espace_mini_barre_m": 0.1,
+  "_espace": "si l'espace entre 2 réservations est >= à cette valeur, on passe une barre entre elles ; sinon elles sont regroupées",
+  "fusion_barres_m": 0.1,
+  "crosse_en_diametres": 15,
+  "voiles": {
+    "_note": "hachures grises des voiles/poteaux : la barre qui y arrive s'arrête dedans avec une crosse 15 Ø (3 cm avant la face opposée, 22 cm dans le voile au plus). Les murs sup (violet) sont ignorés.",
+    "calques": [
+      "*POCHAGE*"
+    ],
+    "enrobage_m": 0.03,
+    "penetration_max_m": 0.22
+  },
+  "sortie": {
+    "calque_barres": "CEH-ACIERS BARRES DE RENFORT",
+    "calque_reperes": "CEH-TS"
+  },
+  "poutres": {
+    "_note": "traits orange des poutres : la barre qui arrive dans une poutre s'y arrête avec une crosse",
+    "calques": [
+      "*POUTRE*"
+    ],
+    "largeur_max_m": 1.0
+  }
+}

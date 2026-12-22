@@ -1,0 +1,26 @@
+RENFORTS DE RESERVATIONS - version portable (Windows 64 bits)
+=============================================================
+
+Rien a installer : Python est deja dans le dossier "python".
+
+1. Dezipper ce dossier ou vous voulez (ex. Documents\RenfortsReservations).
+   Important : bien DEZIPPER (clic droit > Extraire tout), ne pas lancer depuis le zip.
+2. Double-cliquer sur LANCER.bat
+   - Si Windows affiche "Windows a protege votre ordinateur" : cliquer "Informations
+     complementaires" puis "Executer quand meme".
+   - Le site s'ouvre dans le navigateur : http://localhost:8000
+3. Laisser la fenetre noire ouverte pendant l'utilisation. La fermer pour arreter.
+
+Utilisation :
+- Dans AutoCAD LT : Enregistrer sous > DXF.
+- Glisser le DXF dans la page > "Calculer les renforts".
+- Telecharger "Renforts seuls (.dxf)", l'ouvrir dans LT, Ctrl+A, Ctrl+C,
+  revenir dans le plan et taper COLLERORIG.
+
+Les plans restent sur votre ordinateur (le site tourne en local).
+Les regles (recouvrement, calques, catalogue ADETS...) sont dans regles_bureau.json.
+
+Mises a jour :
+- A chaque lancement, LANCER.bat va chercher la derniere version du code sur GitHub
+  (seulement le code : vos plans ne sont jamais envoyes). Sans internet, il garde la version actuelle.
+- Le dossier "python" n'est jamais modifie.

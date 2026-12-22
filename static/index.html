@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Renforts de réservations</title>
+<style>
+  :root {
+    --fond: #f5f6f8; --carte: #ffffff; --texte: #1d2430; --doux: #5f6b7a; --bord: #dde2e8;
+    --accent: #1f5fae; --accent-clair: #e8f0fb; --alerte: #b25e09; --alerte-fond: #fff4e5; --ok: #1d7a46;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--fond); color: var(--texte); }
+  header { background: var(--carte); border-bottom: 1px solid var(--bord); padding: 14px 28px; display: flex; align-items: baseline; gap: 14px; }
+  header h1 { font-size: 19px; margin: 0; }
+  header span { color: var(--doux); font-size: 14px; }
+  main { max-width: 1180px; margin: 0 auto; padding: 24px 28px 60px; }
+  .carte { background: var(--carte); border: 1px solid var(--bord); border-radius: 10px; padding: 20px 22px; margin-bottom: 18px; }
+  h2 { font-size: 16px; margin: 0 0 12px; }
+  .depot { border: 2px dashed #b8c2ce; border-radius: 10px; padding: 34px; text-align: center; cursor: pointer; transition: .15s; background: #fafbfc; }
+  .depot.survol { border-color: var(--accent); background: var(--accent-clair); }
+  .depot strong { display: block; font-size: 17px; margin-bottom: 4px; }
+  .depot small { color: var(--doux); }
+  .nomfichier { margin-top: 10px; font-weight: 600; color: var(--accent); }
+  details { margin-top: 16px; }
+  summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+  .grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px 18px; margin-top: 14px; }
+  label { font-size: 13px; color: var(--doux); display: block; }
+  input[type=number] { width: 100%; padding: 7px 9px; border: 1px solid var(--bord); border-radius: 6px; font-size: 15px; margin-top: 3px; }
+  .coche { display: flex; gap: 8px; align-items: center; margin-top: 22px; color: var(--texte); font-size: 14px; }
+  button { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 11px 22px; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 18px; }
+  button:disabled { background: #9fb3cc; cursor: default; }
+  .erreur { color: #b3261e; margin-top: 12px; }
+  .chiffres { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .chiffre { background: var(--carte); border: 1px solid var(--bord); border-radius: 10px; padding: 14px 16px; }
+  .chiffre b { display: block; font-size: 26px; }
+  .chiffre span { color: var(--doux); font-size: 13px; }
+  .chiffre.alerte b { color: var(--alerte); }
+  .telechargements { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn { display: inline-block; padding: 10px 16px; border-radius: 8px; border: 1px solid var(--bord); text-decoration: none; color: var(--texte); background: #fff; font-weight: 600; font-size: 14px; }
+  .btn.principal { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn small { display: block; font-weight: 400; font-size: 12px; opacity: .8; }
+  .aide { background: var(--accent-clair); border-radius: 8px; padding: 12px 16px; margin-top: 14px; font-size: 14px; }
+  .aide code { background: #fff; padding: 1px 5px; border-radius: 4px; }
+  .onglets { display: flex; gap: 6px; margin-bottom: 12px; }
+  .onglet { padding: 7px 14px; border-radius: 6px; border: 1px solid var(--bord); background: #fff; cursor: pointer; font-weight: 600; font-size: 14px; }
+  .onglet.actif { background: var(--texte); color: #fff; border-color: var(--texte); }
+  .apercu img { width: 100%; border: 1px solid var(--bord); border-radius: 8px; cursor: zoom-in; }
+  .deux { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--bord); vertical-align: top; }
+  th { color: var(--doux); font-weight: 600; font-size: 12.5px; background: #fafbfc; position: sticky; top: 0; }
+  td.num { font-variant-numeric: tabular-nums; }
+  tr.a-alerte td { background: var(--alerte-fond); }
+  .alertes-txt { color: var(--alerte); font-size: 12.5px; }
+  .infos-txt { color: var(--doux); font-size: 12.5px; }
+  .filtre { display: flex; gap: 8px; align-items: center; font-size: 14px; margin-bottom: 8px; }
+  .defile { max-height: 520px; overflow: auto; border: 1px solid var(--bord); border-radius: 8px; }
+  .cache { display: none !important; }
+  .vue { position: relative; height: 560px; overflow: hidden; border: 1px solid var(--bord); border-radius: 8px; background: #fff; cursor: grab; touch-action: none; }
+  .vue.prise { cursor: grabbing; }
+  .vue img { position: absolute; left: 0; top: 0; transform-origin: 0 0; max-width: none; user-select: none; -webkit-user-drag: none; }
+  .vue-outils { display: flex; gap: 6px; margin: 8px 0 0; align-items: center; flex-wrap: wrap; }
+  .vue-outils button, .petit { margin: 0; padding: 6px 12px; font-size: 13px; border-radius: 6px; }
+  .secondaire { background: #fff; color: var(--texte); border: 1px solid var(--bord); }
+  textarea { width: 100%; min-height: 120px; padding: 10px; border: 1px solid var(--bord); border-radius: 8px; font: 14px/1.5 ui-monospace, Consolas, monospace; }
+  .exemples { font-size: 13px; color: var(--doux); margin: 6px 0 10px; }
+  .exemples code { background: var(--fond); padding: 1px 5px; border-radius: 4px; color: var(--texte); }
+  .msg { font-size: 13.5px; margin-top: 10px; }
+  .msg div { padding: 3px 0; }
+  .msg .ko { color: #b3261e; } .msg .ok { color: var(--ok); }
+  .faites { font-size: 13.5px; margin-top: 12px; }
+  .faites li { margin: 2px 0; }
+  .attente { display: flex; align-items: center; gap: 10px; color: var(--doux); margin-top: 14px; }
+  .rond { width: 18px; height: 18px; border: 3px solid var(--bord); border-top-color: var(--accent); border-radius: 50%; animation: t 0.8s linear infinite; }
+  @keyframes t { to { transform: rotate(360deg); } }
+  @media (max-width: 800px) { .chiffres { grid-template-columns: 1fr 1fr; } .deux { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Renforts de réservations</h1>
+  <span>Plans de dalles avec treillis soudés : barres HA et tableau calculés automatiquement</span>
+</header>
+<main>
+
+  <section class="carte">
+    <h2>1. Votre plan</h2>
+    <div id="depot" class="depot">
+      <strong>Glissez votre plan .dxf ici</strong>
+      <small>ou cliquez pour le choisir. Dans AutoCAD LT : Enregistrer sous → Type : DXF</small>
+      <div id="nomfichier" class="nomfichier"></div>
+    </div>
+    <input id="fichier" type="file" accept=".dxf" class="cache">
+
+    <details>
+      <summary>Paramètres de calcul (règles du bureau)</summary>
+      <div class="grille">
+        <div><label>Recouvrement (en diamètres)</label><input type="number" id="recouvrement" step="1"></div>
+        <div><label>Espace mini entre 2 résas pour passer une barre (cm)</label><input type="number" id="espace_cm" step="1"></div>
+        <div><label>Renfort au-delà de (cm, Ø ou côté)</label><input type="number" id="seuil_cm" step="1"></div>
+        <div><label>Diamètre minimum (mm)</label><input type="number" id="diametre_min" step="2"></div>
+        <div><label>Barres maximum par côté</label><input type="number" id="barres_max" step="1"></div>
+        <div><label>Arrondi des longueurs (cm)</label><input type="number" id="arrondi_cm" step="1"></div>
+        <div><label>Premier repère nappe inférieure</label><input type="number" id="rep_inf" step="1"></div>
+        <div><label>Premier repère nappe supérieure</label><input type="number" id="rep_sup" step="1"></div>
+      </div>
+    </details>
+
+    <button id="lancer" disabled>Calculer les renforts</button>
+    <div id="attente" class="attente cache"><div class="rond"></div> Lecture du plan et calcul en cours (10 à 30 secondes)…</div>
+    <div id="erreur" class="erreur"></div>
+  </section>
+
+  <div id="resultats" class="cache">
+    <section class="chiffres" style="margin-bottom:18px">
+      <div class="chiffre"><b id="c-resas"></b><span>réservations lues sur le plan</span></div>
+      <div class="chiffre"><b id="c-groupes"></b><span>réservations ou groupes renforcés</span></div>
+      <div class="chiffre"><b id="c-poids"></b><span>kg d'aciers de renfort</span></div>
+      <div class="chiffre alerte"><b id="c-alertes"></b><span>points à vérifier</span></div>
+    </section>
+
+    <section class="carte">
+      <h2>2. Récupérer les renforts</h2>
+      <div class="telechargements" id="telechargements"></div>
+      <div class="aide">
+        <b>Pour les mettre dans votre plan (AutoCAD LT) :</b>
+        ouvrez le fichier <i>renforts seuls</i>, sélectionnez tout (<code>Ctrl+A</code>), copiez (<code>Ctrl+C</code>),
+        revenez dans votre plan et tapez <code>COLLERORIG</code> (coller aux coordonnées d'origine).
+        Les barres arrivent à leur place sur <code>CEH-ACIERS BARRES DE RENFORT</code>, les repères et la légende sur <code>CEH-TS</code>.
+      </div>
+    </section>
+
+    <section class="carte">
+      <h2>3. Contrôler</h2>
+      <div class="onglets" id="onglets"></div>
+      <div class="vue" id="vue"><img id="img-apercu" alt="Aperçu des renforts" draggable="false"></div>
+      <div class="vue-outils">
+        <button class="secondaire" id="zplus">+ Zoom</button><button class="secondaire" id="zmoins">− Zoom</button>
+        <button class="secondaire" id="zrecentrer">Tout voir</button>
+        <a class="btn" id="lien-apercu" target="_blank" style="padding:6px 12px;font-size:13px">Ouvrir l'image</a>
+        <small style="color:var(--doux)">Molette pour zoomer, cliquer-glisser pour se déplacer. Barres en cyan, repères en vert.</small>
+      </div>
+      <h2 id="titre-legende" style="margin-top:18px">Légende</h2>
+      <div class="defile" style="max-height:440px"><table id="legende"></table></div>
+    </section>
+
+    <section class="carte">
+      <h2>4. Modifier</h2>
+      <div class="exemples">Une modification par ligne, avec le n° de réservation (<b>R12</b>, voir le détail ci-dessous) ou le n° de repère (<b>23</b>) :<br>
+        <code>R12 : supprimer</code> &nbsp; <code>R12 a : HA16</code> &nbsp; <code>R12 b : 2 HA12</code> &nbsp;
+        <code>23 : supprimer</code> &nbsp; <code>23 : HA16</code> &nbsp; <code>23 : 2 HA14</code><br>
+        <b>a</b> = barres verticales (gauche / droite), <b>b</b> = barres horizontales (bas / haut). Sans <b>a</b> ni <b>b</b> : les deux.</div>
+      <textarea id="modifs" placeholder="R12 : supprimer&#10;23 : HA16"></textarea>
+      <button id="appliquer" class="petit" style="margin-top:8px">Appliquer et recalculer</button>
+      <button id="annuler" class="petit secondaire" style="margin-top:8px">Annuler toutes les modifications</button>
+      <div id="attente2" class="attente cache"><div class="rond"></div> Recalcul en cours…</div>
+      <div class="msg" id="messages"></div>
+      <div class="faites" id="faites"></div>
+    </section>
+
+    <section class="carte">
+      <h2>Détail du calcul par réservation</h2>
+      <div class="filtre"><label class="coche" style="margin:0"><input type="checkbox" id="seulement-alertes"> Seulement les points à vérifier</label></div>
+      <div class="defile"><table id="detail"></table></div>
+    </section>
+  </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const champs = ["recouvrement","espace_cm","seuil_cm","diametre_min","barres_max","arrondi_cm","rep_inf","rep_sup"];
+let fichier = null, resultat = null, nappe = null;
+
+fetch("/api/parametres").then(r => r.json()).then(p => {
+  champs.forEach(c => $(c).value = p[c]);
+});
+
+const depot = $("depot");
+depot.onclick = () => $("fichier").click();
+$("fichier").onchange = e => choisir(e.target.files[0]);
+["dragenter","dragover"].forEach(ev => depot.addEventListener(ev, e => { e.preventDefault(); depot.classList.add("survol"); }));
+["dragleave","drop"].forEach(ev => depot.addEventListener(ev, e => { e.preventDefault(); depot.classList.remove("survol"); }));
+depot.addEventListener("drop", e => choisir(e.dataTransfer.files[0]));
+
+function choisir(f) {
+  if (!f) return;
+  $("erreur").textContent = "";
+  if (!f.name.toLowerCase().endsWith(".dxf")) { $("erreur").textContent = "Ce n'est pas un fichier .dxf."; return; }
+  fichier = f;
+  $("nomfichier").textContent = f.name + " (" + (f.size / 1048576).toFixed(1) + " Mo)";
+  $("lancer").disabled = false;
+}
+
+$("lancer").onclick = async () => {
+  const params = {}; champs.forEach(c => params[c] = $(c).value);
+  const fd = new FormData(); fd.append("fichier", fichier); fd.append("parametres", JSON.stringify(params));
+  $("lancer").disabled = true; $("attente").classList.remove("cache"); $("erreur").textContent = "";
+  try {
+    const r = await fetch("/api/calcul", { method: "POST", body: fd });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.detail || "Erreur");
+    resultat = j; afficher();
+  } catch (e) { $("erreur").textContent = e.message; }
+  finally { $("lancer").disabled = false; $("attente").classList.add("cache"); }
+};
+
+function esc(s) { return String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+function afficher(defiler = true) {
+  const R = resultat;
+  $("resultats").classList.remove("cache");
+  $("c-resas").textContent = R.stats.reservations;
+  $("c-groupes").textContent = new Set(R.lignes.filter(l => l.repere).map(l => l.ref)).size;
+  $("c-poids").textContent = R.poids_total.toLocaleString("fr-FR");
+  $("c-alertes").textContent = R.nb_alertes;
+  $("telechargements").innerHTML =
+    `<a class="btn principal" href="${R.fichiers.dxf_renforts}">Renforts seuls (.dxf)<small>à coller dans votre plan</small></a>
+     <a class="btn" href="${R.fichiers.dxf_complet}">Plan complet + renforts (.dxf)<small>pour contrôle</small></a>
+     <a class="btn" href="${R.fichiers.csv}">Tableau (.csv / Excel)<small>détail et légende</small></a>`;
+  const nappes = Object.keys(R.apercus);
+  $("onglets").innerHTML = nappes.map(n => `<div class="onglet" data-n="${n}">${n === "INF" ? "Nappe inférieure" : n === "SUP" ? "Nappe supérieure" : n}</div>`).join("");
+  document.querySelectorAll(".onglet").forEach(o => o.onclick = () => choisirNappe(o.dataset.n));
+  if (defiler) choisirNappe(nappes[0]);
+  remplirDetail();
+  afficherModifs();
+  if (defiler) $("resultats").scrollIntoView({ behavior: "smooth" });
+}
+
+// ---- vue zoomable
+const vue = $("vue"), img = $("img-apercu");
+let Z = { s: 1, x: 0, y: 0 }, glisse = null, garderVue = false;
+function appliquerZ() { img.style.transform = `translate(${Z.x}px,${Z.y}px) scale(${Z.s})`; }
+function toutVoir() {
+  if (!img.naturalWidth) return;
+  const s = Math.min(vue.clientWidth / img.naturalWidth, vue.clientHeight / img.naturalHeight);
+  Z = { s, x: (vue.clientWidth - img.naturalWidth * s) / 2, y: (vue.clientHeight - img.naturalHeight * s) / 2 }; appliquerZ();
+}
+function zoomer(f, cx, cy) {
+  const r = vue.getBoundingClientRect(); cx = cx ?? r.width / 2; cy = cy ?? r.height / 2;
+  const s = Math.min(Math.max(Z.s * f, 0.05), 8);
+  Z.x = cx - (cx - Z.x) * s / Z.s; Z.y = cy - (cy - Z.y) * s / Z.s; Z.s = s; appliquerZ();
+}
+img.onload = () => { if (!garderVue) toutVoir(); garderVue = false; };
+vue.addEventListener("wheel", e => { e.preventDefault(); const r = vue.getBoundingClientRect(); zoomer(e.deltaY < 0 ? 1.25 : 0.8, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+vue.addEventListener("pointerdown", e => { glisse = { x: e.clientX - Z.x, y: e.clientY - Z.y }; vue.classList.add("prise"); vue.setPointerCapture(e.pointerId); });
+vue.addEventListener("pointermove", e => { if (glisse) { Z.x = e.clientX - glisse.x; Z.y = e.clientY - glisse.y; appliquerZ(); } });
+vue.addEventListener("pointerup", () => { glisse = null; vue.classList.remove("prise"); });
+$("zplus").onclick = () => zoomer(1.5); $("zmoins").onclick = () => zoomer(1 / 1.5); $("zrecentrer").onclick = toutVoir;
+
+// ---- modifications
+async function envoyerModifs(corps) {
+  $("appliquer").disabled = $("annuler").disabled = true; $("attente2").classList.remove("cache");
+  try {
+    const r = await fetch(`/api/jobs/${resultat.job}/modifier`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corps) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.detail || "Erreur");
+    const n = nappe; resultat = j; garderVue = true; afficher(false); if (n && resultat.apercus[n]) choisirNappe(n);
+    if ((j.messages || []).every(m => !/ne sais pas|pas compris|n'existe pas|rien trouvé/.test(m))) $("modifs").value = "";
+  } catch (e) { $("messages").innerHTML = `<div class="ko">${esc(e.message)}</div>`; }
+  finally { $("appliquer").disabled = $("annuler").disabled = false; $("attente2").classList.add("cache"); }
+}
+$("appliquer").onclick = () => envoyerModifs({ texte: $("modifs").value });
+$("annuler").onclick = () => envoyerModifs({ tout_annuler: true });
+function afficherModifs() {
+  const M = resultat.messages || [];
+  $("messages").innerHTML = M.map(m => `<div class="${/ne sais pas|pas compris|n'existe pas|rien trouvé/.test(m) ? "ko" : "ok"}">${esc(m)}</div>`).join("");
+  const F = resultat.modifs || [];
+  $("faites").innerHTML = F.length ? `<b>Modifications en cours (${F.length}) :</b><ul>${F.map(f => `<li>${esc(f)}</li>`).join("")}</ul>` : "";
+}
+
+function choisirNappe(n) {
+  nappe = n;
+  document.querySelectorAll(".onglet").forEach(o => o.classList.toggle("actif", o.dataset.n === n));
+  $("img-apercu").src = resultat.apercus[n]; $("lien-apercu").href = resultat.apercus[n];
+  const L = resultat.legende[n] || [];
+  $("titre-legende").textContent = "Légende renforts " + (n === "INF" ? "inférieurs" : n === "SUP" ? "supérieurs" : n);
+  $("legende").innerHTML = "<tr><th>Rep.</th><th>Nbre</th><th>Désignation</th><th>Poids (kg)</th></tr>" +
+    L.map(l => `<tr><td class="num">${String(l.repere).padStart(2,"0")}</td><td class="num">${l.nbre}</td><td>${esc(l.designation)}</td><td class="num">${l.poids.toFixed(1)}</td></tr>`).join("");
+}
+
+$("seulement-alertes").onchange = remplirDetail;
+function remplirDetail() {
+  const seul = $("seulement-alertes").checked;
+  const lignes = resultat.lignes.filter(l => !seul || l.alertes.length);
+  $("detail").innerHTML = "<tr><th>Résa</th><th>Nappe</th><th>Dim. (cm)</th><th>Treillis</th><th>Barres (côtés)</th><th>Rep.</th><th>Calcul</th></tr>" +
+    lignes.map(l => `<tr class="${l.alertes.length ? "a-alerte" : ""}">
+      <td>${esc(l.ref)}${l.nb_resas > 1 ? `<br><small>${l.nb_resas} résas</small>` : ""}</td><td>${esc(l.nappe)}</td><td class="num">${esc(l.dim)}</td>
+      <td>${esc(l.ts)}</td><td>${esc(l.barre)}</td><td class="num">${l.repere ? String(l.repere).padStart(2,"0") : ""}</td>
+      <td>${esc(l.calcul || "")}${l.alertes.length ? `<div class="alertes-txt">⚠ ${l.alertes.map(esc).join("<br>⚠ ")}</div>` : ""}${(l.infos||[]).length ? `<div class="infos-txt">ℹ ${l.infos.map(esc).join("<br>ℹ ")}</div>` : ""}</td></tr>`).join("");
+}
+</script>
+</body>
+</html>
