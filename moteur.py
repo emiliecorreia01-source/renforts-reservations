@@ -1022,6 +1022,7 @@ class Moteur:
             return s
 
         idx_barre = {id(b): i for i, b in enumerate(self.barres)}
+        places = []          # (repère, nappe, groupes, centre) des cercles déjà dessinés
         for m in sorted(self.marques, key=lambda m: -len(m.barres)):
             bs = m.barres
             b0 = bs[0]
@@ -1044,6 +1045,26 @@ class Moteur:
                 p = (a, c) if b0.orient == "H" else (c, a)
                 return rot(p, ang)
 
+            # même repère sur la même réservation (barres a et b identiques) : un seul cercle,
+            # le trait de rappel de ces barres rejoint le cercle déjà placé
+            grs = {g for b in bs for g in b.groupes}
+            deja = next((c for (n_, na, gg, c) in places if n_ == m.repere and na == m.nappe and gg & grs), None)
+            if deja is not None:
+                inv = rot(deja, -ang)
+                c_cercle, a_cercle = (inv[1], inv[0]) if b0.orient == "H" else (inv[0], inv[1])
+                pa = min(max(a_cercle, lo), hi)
+                debut = bas if c_cercle > (bas + haut) / 2 else haut
+                p0 = W(debut, pa)
+                dx, dy = deja[0] - p0[0], deja[1] - p0[1]
+                dist = math.hypot(dx, dy)
+                if dist > r * 1.2:
+                    p1 = (deja[0] - dx / dist * r, deja[1] - dy / dist * r)
+                    tick = rot((4 * k, 2.5 * k) if b0.orient == "H" else (2.5 * k, 4 * k), ang)
+                    m.dessin = dict(rappel=(p0, p1), coches=[(W(c, pa), tick) for c in coords],
+                                    centre=None, rayon=r, rot=0)
+                    rappels.append(LineString([p0, p1]))
+                    continue
+
             meilleur = None
             for pa in positions:
                 for cote in (+1, -1):
@@ -1057,6 +1078,7 @@ class Moteur:
             _, pa, cc, debut, fin = meilleur
             centre = W(cc, pa)
             cercles.append(centre)
+            places.append((m.repere, m.nappe, grs, centre))
             rappels.append(LineString([W(debut, pa), W(fin, pa)]))
             tick = rot((4 * k, 2.5 * k) if b0.orient == "H" else (2.5 * k, 4 * k), ang)
             rot_txt = math.degrees(ang) % 180
@@ -1109,6 +1131,8 @@ class Moteur:
             msp.add_line(*D["rappel"], dxfattribs={"layer": cr, "color": 3})
             for (x, y), (tx, ty) in D["coches"]:
                 msp.add_line((x - tx, y - ty), (x + tx, y + ty), dxfattribs={"layer": cr, "color": 3})
+            if D["centre"] is None:
+                continue
             msp.add_circle(D["centre"], D["rayon"], dxfattribs={"layer": cr, "color": 3})
             self._texte(msp, f"{m.repere:02d}", 15 * k, D["centre"], centre=True, rotation=D["rot"])
 
