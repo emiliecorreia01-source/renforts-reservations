@@ -522,21 +522,14 @@ class Moteur:
         # la barre rencontre un voile / une poutre avant sa fin -> elle s'y arrête avec une crosse
         atteint_p = vp is not None and face(vp) < T / 2
         atteint_m = vm is not None and face(vm) < T / 2
-        if atteint_p and atteint_m:
-            return ancre_m, ancre_p, True, True
-        if atteint_p:
-            a1 = ancre_p
-            a0 = a1 - (T - c)
-            if ancre_m is not None and a0 <= ancre_m:
-                return ancre_m, a1, True, True
-            return a0, a1, False, True
+        # barre centrée sur la réservation (L + l + 2 recouvrements) ; du côté où elle rencontre
+        # un voile, une poutre ou un bord de dalle, elle est coupée dans l'appui avec une crosse
+        a0, a1 = centre - T / 2, centre + T / 2
         if atteint_m:
             a0 = ancre_m
-            a1 = a0 + (T - c)
-            if ancre_p is not None and a1 >= ancre_p:
-                return a0, ancre_p, True, True
-            return a0, a1, True, False
-        return centre - T / 2, centre + T / 2, False, False
+        if atteint_p:
+            a1 = ancre_p
+        return a0, a1, atteint_m, atteint_p
 
     # ------------------------------------------------------------ calcul
     def calculer(self):
