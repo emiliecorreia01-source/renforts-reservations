@@ -145,5 +145,6 @@
     ],
     "largeur_max_m": 1.0
   },
-  "harmoniser_longueurs_cm": 10
+  "harmoniser_longueurs_cm": 10,
+  "cercle_commun_meme_reservation": false
 }

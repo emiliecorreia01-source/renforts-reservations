@@ -1143,7 +1143,8 @@ class Moteur:
             # même repère sur la même réservation (barres a et b identiques) : un seul cercle,
             # le trait de rappel de ces barres rejoint le cercle déjà placé
             grs = {g for b in bs for g in b.groupes}
-            deja = next((c for (n_, na, gg, c) in places if n_ == m.repere and na == m.nappe and gg & grs), None)
+            deja = next((c for (n_, na, gg, c) in places if n_ == m.repere and na == m.nappe and gg & grs), None) \
+                if self.R.get("cercle_commun_meme_reservation", False) else None
             if deja is not None:
                 inv = rot(deja, -ang)
                 c_cercle, a_cercle = (inv[1], inv[0]) if b0.orient == "H" else (inv[0], inv[1])
