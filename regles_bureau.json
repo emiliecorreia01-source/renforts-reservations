@@ -46,7 +46,7 @@
     "attribut_numero": "N°"
   },
   "recouvrement_en_diametres": 51,
-  "arrondi_longueur_m": 0.1,
+  "arrondi_longueur_m": 0.05,
   "diametres_ha_mm": [
     8,
     10,
