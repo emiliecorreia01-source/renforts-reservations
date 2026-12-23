@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 import logging
 import math
 from dataclasses import dataclass, field
@@ -318,12 +319,28 @@ class Moteur:
         return self._voiles_loc[cle]
 
     def titres(self):
+        """Titres des nappes, quelle que soit l'écriture : « ARMATURES INFERIEURES », « - Armatures inférieure - »…"""
+        import unicodedata
+
+        def norm(x):
+            x = unicodedata.normalize("NFKD", x).encode("ascii", "ignore").decode().upper()
+            return re.sub(r"[^A-Z0-9]+", " ", x).strip()
+        motifs = {}
+        for nappe, titres in self.R["titres_nappes"].items():
+            for titre in ([titres] if isinstance(titres, str) else titres):
+                mots = [re.escape(m.rstrip("S")) + "S?" for m in norm(titre).split()]
+                motifs.setdefault(nappe, []).append(re.compile(r"\b" + r"\s+".join(mots) + r"\b"))
         T = []
         for e in self.msp.query("TEXT MTEXT"):
-            t = (e.dxf.text if e.dxftype() == "TEXT" else e.plain_text()).upper()
-            for nappe, titre in self.R["titres_nappes"].items():
-                if titre.upper() in t:
-                    T.append((nappe, extents([e]).center))
+            t = norm(e.dxf.text if e.dxftype() == "TEXT" else e.plain_text())
+            if "LEGENDE" in t:
+                continue
+            for nappe, rs in motifs.items():
+                if any(r_.search(t) for r_ in rs):
+                    try:
+                        T.append((nappe, extents([e]).center))
+                    except Exception:
+                        pass
         return T
 
     def zones_ts(self):
@@ -1280,7 +1297,7 @@ class Moteur:
             y0 = min(g.bbw.extmin.y for g in gs) - m; y1 = max(g.bbw.extmax.y for g in gs) + m
             fig.set_size_inches(16, max(4, min(24, 16 * (y1 - y0) / (x1 - x0))))
             ax.set_xlim(x0, x1); ax.set_ylim(y0, y1)
-            nom = f"{base}_apercu_{nappe}.png"
+            nom = f"{base}_apercu_{nappe if nappe in ('INF', 'SUP') else 'nappe_inconnue'}.png"
             fig.savefig(Path(dossier) / nom, dpi=200)
             out[nappe] = nom
         plt.close(fig)
