@@ -195,16 +195,18 @@ class Moteur:
         rect = box(b.extmin.x, b.extmin.y, b.extmax.x, b.extmax.y)
         try:
             if e.dxftype() == "CIRCLE":
-                return Point(e.dxf.center.x, e.dxf.center.y).buffer(e.dxf.radius, 16)
+                c = e.ocs().to_wcs(e.dxf.center)     # cercles en miroir : centre dans le repère de l'objet
+                return Point(c.x, c.y).buffer(e.dxf.radius, 16)
             if e.dxftype() == "LWPOLYLINE" and e.closed and len(e) >= 3:
-                pg = Polygon([(p[0], p[1]) for p in e.get_points("xy")])
+                pg = Polygon([(p.x, p.y) for p in e.vertices_in_wcs()])
                 return pg if pg.is_valid and pg.area > 0 else rect
             if e.dxftype() == "INSERT":
                 cercles = [v for v in e.virtual_entities() if v.dxftype() == "CIRCLE"]
                 if cercles:
                     c = max(cercles, key=lambda v: v.dxf.radius)
                     if 2 * c.dxf.radius >= 0.8 * max(b.size.x, b.size.y):
-                        return Point(c.dxf.center.x, c.dxf.center.y).buffer(c.dxf.radius, 16)
+                        cw = c.ocs().to_wcs(c.dxf.center)
+                        return Point(cw.x, cw.y).buffer(c.dxf.radius, 16)
         except Exception:
             pass
         return rect
@@ -260,6 +262,41 @@ class Moteur:
 
         if pats:
             self._walk(self.msp, fd)
+
+        # décaissés dessinés en traits séparés (sols cachés, en rose) : contours refermés avec les murs cachés
+        DT = D.get("decaisses_traits")
+        if DT:
+            from shapely.ops import polygonize
+            sols, ferm = [], []
+
+            def ft(e):
+                if e.dxftype() in ("LINE", "LWPOLYLINE", "POLYLINE", "ARC"):
+                    lay = e.dxf.get("layer", "0")
+                    cible = sols if match(DT.get("calques", []), lay) else ferm if match(DT.get("calques_fermeture", []), lay) else None
+                    if cible is not None:
+                        try:
+                            pts = [(v.x, v.y) for v in ezpath.make_path(e).flattening(self.k)]
+                        except Exception:
+                            return None
+                        if len(pts) >= 2:
+                            cible.append(LineString(pts))
+                return None
+            self._walk(self.msp, ft)
+            if sols:
+                su = unary_union(sols).buffer(self.k)
+                mini = self.R["seuil_renfort_m"] / self.u
+                for f in polygonize(unary_union(sols + ferm)):
+                    x0, y0, x1, y1 = f.bounds
+                    if not (max(x1 - x0, y1 - y0) >= mini and min(x1 - x0, y1 - y0) >= 0.05 / self.u
+                            and max(x1 - x0, y1 - y0) <= dmax):
+                        continue
+                    if f.exterior.intersection(su).length < DT.get("part_min", 0.5) * f.exterior.length:
+                        continue
+                    cle = (round(x0 / 5), round(y0 / 5), round(x1 / 5), round(y1 / 5))
+                    if cle in vus:
+                        continue
+                    vus.append(cle)
+                    out.append(Resa(BoundingBox([(x0, y0), (x1, y1)]), f, decaisse=True))
         return out
 
     def poutres(self):
@@ -577,6 +614,16 @@ class Moteur:
             if ang:
                 G.infos.append(f"réservations en biais : barres tournées à {math.degrees(ang):.0f}°")
             cand = [z for z in self.zones if z["bb"].inside(cw)]
+            if not cand:
+                # centre entre deux panneaux : on prend le panneau qui recouvre le plus la réservation
+                emp = box(bbw.extmin.x, bbw.extmin.y, bbw.extmax.x, bbw.extmax.y)
+                rec = [(box(z["bb"].extmin.x, z["bb"].extmin.y, z["bb"].extmax.x, z["bb"].extmax.y).intersection(emp).area, z)
+                       for z in self.zones]
+                rec = [x for x in rec if x[0] > 0]
+                if rec:
+                    z_ = max(rec, key=lambda x: x[0])[1]
+                    cand = [z_]
+                    G.infos.append(f"centre hors panneau : treillis {z_['type']} n°{z_['num']} (le plus proche) pris en compte")
             if not cand:
                 G.alertes.append("aucun treillis trouvé sous la réservation (trémie ? hors dalle ?)")
                 continue

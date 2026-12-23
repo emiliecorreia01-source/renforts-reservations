@@ -23,7 +23,17 @@
       "HIDDEN*",
       "DASHED*",
       "TIRET*"
-    ]
+    ],
+    "decaisses_traits": {
+      "_note": "décaissés dessinés en traits (sols cachés, rose) : contour refermé avec les murs cachés",
+      "calques": [
+        "*SOLS CACH*"
+      ],
+      "calques_fermeture": [
+        "*MURS CACH*"
+      ],
+      "part_min": 0.5
+    }
   },
   "seuil_renfort_m": 0.12,
   "titres_nappes": {
@@ -116,7 +126,10 @@
   "voiles": {
     "_note": "hachures grises des voiles/poteaux : la barre qui y arrive s'arrête dedans avec une crosse 15 Ø (3 cm avant la face opposée, 22 cm dans le voile au plus). Les murs sup (violet) sont ignorés.",
     "calques": [
-      "*POCHAGE*"
+      "*POCHAGE*",
+      "*HACHURE BETON*",
+      "*HACHURE BÉTON*",
+      "*POTEAUX VUS*"
     ],
     "enrobage_m": 0.03,
     "penetration_max_m": 0.22
